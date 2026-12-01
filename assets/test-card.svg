@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2a3d55"/>
+      <stop offset="0.6" stop-color="#7a5c43"/>
+      <stop offset="1" stop-color="#1c130d"/>
+    </linearGradient>
+    <radialGradient id="sun" cx="0.72" cy="0.28" r="0.35">
+      <stop offset="0" stop-color="#ffe9b8"/>
+      <stop offset="0.5" stop-color="#e8a54e" stop-opacity="0.75"/>
+      <stop offset="1" stop-color="#e8a54e" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#sky)"/>
+  <rect width="1024" height="1024" fill="url(#sun)"/>
+  <g stroke="#120b07" stroke-width="14" opacity="0.85">
+    <line x1="80" y1="1024" x2="60" y2="620"/>
+    <line x1="200" y1="1024" x2="220" y2="560"/>
+    <line x1="330" y1="1024" x2="300" y2="640"/>
+    <line x1="700" y1="1024" x2="740" y2="520"/>
+    <line x1="860" y1="1024" x2="900" y2="600"/>
+    <line x1="960" y1="1024" x2="930" y2="540"/>
+  </g>
+  <circle cx="512" cy="430" r="180" fill="#e9d9c4"/>
+  <circle cx="450" cy="400" r="16" fill="#241a12"/>
+  <circle cx="575" cy="400" r="16" fill="#241a12"/>
+  <path d="M 430 480 Q 512 560 594 480" stroke="#241a12" stroke-width="14" fill="none" stroke-linecap="round"/>
+  <path d="M 380 330 Q 512 240 644 330 L 644 300 Q 512 200 380 300 Z" fill="#241a12"/>
+  <rect x="430" y="610" width="164" height="260" rx="40" fill="#d98aa2"/>
+  <text x="512" y="960" text-anchor="middle" font-family="monospace" font-size="52" letter-spacing="14" fill="#ece7da">TEST CARD 2</text>
+</svg>

@@ -297,6 +297,100 @@ addEventListener('keydown', (e) => {
   if (e.key === ' ' && !(e.target instanceof HTMLButtonElement)) { e.preventDefault(); paused = !paused; }
 });
 
+// ---- Cursor magic: strands part around the pointer, letters scramble,
+// the title scatters, and glyphs trail behind the cursor
+const fine = window.matchMedia('(pointer: fine)').matches;
+const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const mouse = { tx: -9999, ty: -9999, x: -9999, y: -9999, s: 0, ts: 0 };
+const heroEl = hero;
+
+function spawnGlyph(x, y) {
+  const s = document.createElement('span');
+  s.className = 'glyph-particle';
+  s.textContent = GLYPHS[Math.floor(Math.random() * (GLYPHS.length - 1)) + 1] || '*';
+  s.style.left = `${x}px`;
+  s.style.top = `${y}px`;
+  s.style.setProperty('--dx', `${(Math.random() - 0.5) * 46}px`);
+  s.style.setProperty('--dy', `${-24 - Math.random() * 42}px`);
+  s.style.setProperty('--rot', `${(Math.random() - 0.5) * 70}deg`);
+  heroEl.appendChild(s);
+  setTimeout(() => s.remove(), 950);
+}
+
+let lastGlyphAt = 0;
+if (fine && !reduced) {
+  heroEl.addEventListener('pointermove', (e) => {
+    const r = canvas.getBoundingClientRect();
+    if (r.width > 0) {
+      const rx = (e.clientX - r.left) / r.width;
+      const ry = (e.clientY - r.top) / r.height;
+      if (session) { mouse.tx = rx * session.W; mouse.ty = (1 - ry) * session.H; mouse.ts = 1; }
+      // hero tilt + a soft gold glow that follows the cursor
+      heroEl.style.setProperty('--tiltX', `${((0.5 - ry) * 2.4).toFixed(2)}deg`);
+      heroEl.style.setProperty('--tiltY', `${((rx - 0.5) * 3.2).toFixed(2)}deg`);
+      heroEl.style.setProperty('--glowX', `${(rx * 100).toFixed(1)}%`);
+      heroEl.style.setProperty('--glowY', `${(ry * 100).toFixed(1)}%`);
+    }
+    const now = performance.now();
+    if (now - lastGlyphAt > 55 && !videoMode) {
+      lastGlyphAt = now;
+      const hr = heroEl.getBoundingClientRect();
+      spawnGlyph(e.clientX - hr.left, e.clientY - hr.top);
+    }
+  });
+  heroEl.addEventListener('pointerleave', () => {
+    mouse.ts = 0;
+    heroEl.style.setProperty('--tiltX', '0deg');
+    heroEl.style.setProperty('--tiltY', '0deg');
+  });
+}
+
+// letters of the big title scatter apart while hovered, then settle back
+const titleEl = document.querySelector('.title-block h1');
+if (titleEl) {
+  const text = titleEl.textContent;
+  titleEl.textContent = '';
+  for (const ch of text) {
+    const sp = document.createElement('span');
+    sp.className = 't-letter';
+    sp.textContent = ch;
+    titleEl.appendChild(sp);
+  }
+  if (fine && !reduced) {
+    titleEl.addEventListener('pointerenter', () => {
+      titleEl.querySelectorAll('.t-letter').forEach((sp) => {
+        sp.style.setProperty('--lx', `${(Math.random() - 0.5) * 34}px`);
+        sp.style.setProperty('--ly', `${(Math.random() - 0.5) * 26}px`);
+        sp.style.setProperty('--lr', `${(Math.random() - 0.5) * 36}deg`);
+        sp.classList.add('scattered');
+      });
+    });
+    titleEl.addEventListener('pointerleave', () => {
+      titleEl.querySelectorAll('.t-letter').forEach((sp) => sp.classList.remove('scattered'));
+    });
+  }
+}
+
+// text scramble: on hover, a label dissolves into ASCII glyphs and re-forms
+function addScramble(el) {
+  if (!el || !fine || reduced) return;
+  const original = el.textContent;
+  let timer = null;
+  el.addEventListener('pointerenter', () => {
+    if (timer) return;
+    const t0 = performance.now();
+    timer = setInterval(() => {
+      const p = (performance.now() - t0) / 420;
+      if (p >= 1) { el.textContent = original; clearInterval(timer); timer = null; return; }
+      el.textContent = original.split('').map((c, i) => {
+        if (c === ' ') return ' ';
+        return i / original.length < p ? c : GLYPHS[Math.floor(Math.random() * GLYPHS.length)];
+      }).join('');
+    }, 34);
+  });
+}
+document.querySelectorAll('.controls button, .eyebrow, .wordmark, main h2').forEach(addScramble);
+
 let resizeTimer = null;
 addEventListener('resize', () => {
   clearTimeout(resizeTimer);
@@ -318,6 +412,12 @@ function tick() {
     }
   } else if (session) {
     const t = paused ? frozen : phase();
+    // ease the cursor parting in and out so it feels like brushed grass
+    mouse.s += (mouse.ts - mouse.s) * 0.08;
+    if (mouse.x < -999) { mouse.x = mouse.tx; mouse.y = mouse.ty; }
+    mouse.x += (mouse.tx - mouse.x) * 0.35;
+    mouse.y += (mouse.ty - mouse.y) * 0.35;
+    session.field.setMouse(mouse.x, mouse.y, mouse.s);
     session.field.update(t);
     session.post.renderScene(frame++);
     session.post.output(mode);

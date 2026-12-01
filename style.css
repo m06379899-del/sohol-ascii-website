@@ -160,41 +160,10 @@ footer code { color: var(--dim); }
 }
 
 /* ---- cursor magic (hover animations) ---- */
-#hero { perspective: 1100px; }
-#stage, #video-stage {
-  transform: rotateX(var(--tiltX, 0deg)) rotateY(var(--tiltY, 0deg)) scale(1.04);
-  transition: transform 0.4s ease-out;
-  will-change: transform;
-}
-#hero::after {
-  content: "";
-  position: absolute; inset: 0;
-  pointer-events: none;
-  background: radial-gradient(420px circle at var(--glowX, 50%) var(--glowY, 42%), rgba(232, 200, 122, 0.13), transparent 65%);
-  z-index: 2;
-}
 .title-block h1 .t-letter {
   display: inline-block;
   transition: transform 0.5s cubic-bezier(0.2, 1.6, 0.3, 1);
 }
 .title-block h1 .t-letter.scattered {
   transform: translate(var(--lx, 0), var(--ly, 0)) rotate(var(--lr, 0deg));
-}
-.glyph-particle {
-  position: absolute;
-  z-index: 6;
-  pointer-events: none;
-  font-family: ui-monospace, monospace;
-  font-size: 15px;
-  color: #e8c87a;
-  text-shadow: 0 0 8px rgba(232, 200, 122, 0.65);
-  animation: glyphFloat 0.95s ease-out forwards;
-}
-@keyframes glyphFloat {
-  0% { opacity: 0.95; transform: translate(0, 0) rotate(0deg); }
-  100% { opacity: 0; transform: translate(var(--dx, 0), var(--dy, -40px)) rotate(var(--rot, 20deg)); }
-}
-@media (pointer: coarse) {
-  #stage, #video-stage { transform: none; }
-  #hero::after { display: none; }
 }

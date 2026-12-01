@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#060607">
+  <title>Sohol — Living ASCII Portrait</title>
+  <meta name="description" content="A portrait that lives: Sohol's photograph rebuilt as swaying strands of ASCII, rendered live in your browser.">
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23060607'/%3E%3Ctext x='8' y='12' font-size='11' text-anchor='middle' fill='%23e8e2d2' font-family='serif'%3ES%3C/text%3E%3C/svg%3E">
+  <script type="importmap">
+    { "imports": { "three": "vendor/three.module.js" } }
+  </script>
+</head>
+<body>
+  <div id="hero">
+    <canvas id="stage" aria-label="Living ASCII portrait of Sohol"></canvas>
+    <canvas id="video-stage" hidden aria-label="Living ASCII video portrait of Sohol"></canvas>
+
+    <header>
+      <div class="wordmark">SOHOL</div>
+      <div class="mode-hint">living ascii portrait</div>
+    </header>
+
+    <div class="overlay">
+      <div class="title-block">
+        <div class="eyebrow">A PORTRAIT THAT BREATHES</div>
+        <h1>Sohol</h1>
+        <p class="tagline">A photograph, rebuilt strand by strand —
+          a hundred thousand characters swaying like grass, keeping his likeness in every frame.</p>
+      </div>
+      <div class="controls">
+        <div class="btn-row">
+          <button id="change-photo" type="button">Change Photo</button>
+          <button id="add-video" type="button">Add 5-sec Video</button>
+          <button id="back-to-photo" type="button" hidden>Back to Photo</button>
+        </div>
+        <div class="hint">or drop a photo — or a 5-second video — anywhere on this page<br><span class="keys">[M] strands / glyphs &nbsp;·&nbsp; [space] pause</span></div>
+      </div>
+    </div>
+
+    <div id="status" aria-live="polite">starting…</div>
+    <div id="drop-hint">release to set it as the portrait</div>
+    <input type="file" id="photo-input" accept="image/*" hidden>
+    <input type="file" id="video-input" accept="video/mp4,video/webm" hidden>
+  </div>
+
+  <main>
+    <section id="about">
+      <div class="col">
+        <h2>The portrait</h2>
+        <p>Sohol's photograph is analysed into texture, direction and light.
+          Every strand carries the sliver of image it covers and turns with the school
+          around it; the glyph beneath your eye turns with it —
+          a seamless loop, drawn entirely by your own machine.</p>
+      </div>
+      <div class="col">
+        <h2>Change the face</h2>
+        <p>Press <em>Change Photo</em> and pick any picture —
+          or give it a five-second clip, and the portrait becomes a living ASCII loop,
+          breathing frame by frame. The field is rebuilt in seconds —
+          no code, no reload, no server round-trip. The portrait you see is always yours.</p>
+      </div>
+      <div class="col">
+        <h2>Built with</h2>
+        <p>The <strong>living-ascii</strong> engine — WebGL strands and a stroke-glyph
+          ASCII layer, running client-side. Nothing leaves this page.</p>
+      </div>
+    </section>
+    <footer>made for Sohol · living ASCII portrait</footer>
+  </main>
+</body>
+</html>

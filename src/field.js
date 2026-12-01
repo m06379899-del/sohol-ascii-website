@@ -130,8 +130,8 @@ const STRAND_VS = /* glsl */`
     if (uMouse.z > 0.001) {
       vec2 md = pos - uMouse.xy;
       float mdist = length(md);
-      float push = smoothstep(170.0, 0.0, mdist) * uMouse.z;
-      if (mdist > 0.01) pos += (md / mdist) * push * (14.0 + 40.0 * sHere);
+      float push = smoothstep(130.0, 0.0, mdist) * uMouse.z;
+      if (mdist > 0.01) pos += (md / mdist) * push * (8.0 + 24.0 * sHere);
     }
 
     vRestUv = rest / uRes;

@@ -72,6 +72,7 @@ const STRAND_VS = /* glsl */`
   attribute vec2 aRoot;    // root, in uv
   attribute vec4 aParam;   // length px, width px, own phase, rest curl
   attribute float aDepth;
+  uniform vec3 uMouse;  // xy: cursor in render px, z: 0..1 strength
   varying vec2 vRestUv;
   varying vec2 vDir;
   varying float vS, vSide, vGust;
@@ -123,6 +124,15 @@ const STRAND_VS = /* glsl */`
     float side = 0.5 * W * (1.0 - 0.85 * sHere) * aStrand.x;
     pos += vec2(-dir.y, dir.x) * side;
     rest += vec2(-rdir.y, rdir.x) * side;
+
+    // cursor parting: strands bend away from the visitor's cursor,
+    // tips travelling furthest — like a hand brushed through grass
+    if (uMouse.z > 0.001) {
+      vec2 md = pos - uMouse.xy;
+      float mdist = length(md);
+      float push = smoothstep(170.0, 0.0, mdist) * uMouse.z;
+      if (mdist > 0.01) pos += (md / mdist) * push * (14.0 + 40.0 * sHere);
+    }
 
     vRestUv = rest / uRes;
     vDir = dir; vS = sHere; vSide = aStrand.x; vGust = gust;
@@ -224,6 +234,7 @@ export function buildField(renderer, opts) {
     uRes: { value: new THREE.Vector2(W, H) }, uT: { value: 0 },
     uWind: { value: new THREE.Vector2(Math.cos(opts.wind), Math.sin(opts.wind)) },
     uLight: { value: opts.light }, uAmp: { value: opts.amp },
+    uMouse: { value: new THREE.Vector3(-9999, -9999, 0) },
     uSheen: { value: new THREE.Vector3(...opts.maps.tint).multiplyScalar(0.36) },
   };
   const scene = new THREE.Scene();
@@ -249,5 +260,6 @@ export function buildField(renderer, opts) {
     strands.material = colorMat;
     ground.visible = true;
   }
-  return { scene, camera, count, update: (t) => { uniforms.uT.value = t; }, renderDirection };
+  return { scene, camera, count, update: (t) => { uniforms.uT.value = t; }, renderDirection,
+    setMouse: (x, y, s) => { uniforms.uMouse.value.set(x, y, s); } };
 }

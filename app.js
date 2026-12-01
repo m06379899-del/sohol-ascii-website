@@ -304,45 +304,16 @@ const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const mouse = { tx: -9999, ty: -9999, x: -9999, y: -9999, s: 0, ts: 0 };
 const heroEl = hero;
 
-function spawnGlyph(x, y) {
-  const s = document.createElement('span');
-  s.className = 'glyph-particle';
-  s.textContent = GLYPHS[Math.floor(Math.random() * (GLYPHS.length - 1)) + 1] || '*';
-  s.style.left = `${x}px`;
-  s.style.top = `${y}px`;
-  s.style.setProperty('--dx', `${(Math.random() - 0.5) * 46}px`);
-  s.style.setProperty('--dy', `${-24 - Math.random() * 42}px`);
-  s.style.setProperty('--rot', `${(Math.random() - 0.5) * 70}deg`);
-  heroEl.appendChild(s);
-  setTimeout(() => s.remove(), 950);
-}
-
-let lastGlyphAt = 0;
 if (fine && !reduced) {
   heroEl.addEventListener('pointermove', (e) => {
     const r = canvas.getBoundingClientRect();
-    if (r.width > 0) {
+    if (r.width > 0 && session) {
       const rx = (e.clientX - r.left) / r.width;
       const ry = (e.clientY - r.top) / r.height;
-      if (session) { mouse.tx = rx * session.W; mouse.ty = (1 - ry) * session.H; mouse.ts = 1; }
-      // hero tilt + a soft gold glow that follows the cursor
-      heroEl.style.setProperty('--tiltX', `${((0.5 - ry) * 2.4).toFixed(2)}deg`);
-      heroEl.style.setProperty('--tiltY', `${((rx - 0.5) * 3.2).toFixed(2)}deg`);
-      heroEl.style.setProperty('--glowX', `${(rx * 100).toFixed(1)}%`);
-      heroEl.style.setProperty('--glowY', `${(ry * 100).toFixed(1)}%`);
-    }
-    const now = performance.now();
-    if (now - lastGlyphAt > 55 && !videoMode) {
-      lastGlyphAt = now;
-      const hr = heroEl.getBoundingClientRect();
-      spawnGlyph(e.clientX - hr.left, e.clientY - hr.top);
+      mouse.tx = rx * session.W; mouse.ty = (1 - ry) * session.H; mouse.ts = 1;
     }
   });
-  heroEl.addEventListener('pointerleave', () => {
-    mouse.ts = 0;
-    heroEl.style.setProperty('--tiltX', '0deg');
-    heroEl.style.setProperty('--tiltY', '0deg');
-  });
+  heroEl.addEventListener('pointerleave', () => { mouse.ts = 0; });
 }
 
 // letters of the big title scatter apart while hovered, then settle back
@@ -389,7 +360,7 @@ function addScramble(el) {
     }, 34);
   });
 }
-document.querySelectorAll('.controls button, .eyebrow, .wordmark, main h2').forEach(addScramble);
+document.querySelectorAll('.controls button, .wordmark').forEach(addScramble);
 
 let resizeTimer = null;
 addEventListener('resize', () => {
@@ -413,10 +384,10 @@ function tick() {
   } else if (session) {
     const t = paused ? frozen : phase();
     // ease the cursor parting in and out so it feels like brushed grass
-    mouse.s += (mouse.ts - mouse.s) * 0.08;
+    mouse.s += (mouse.ts - mouse.s) * 0.06;
     if (mouse.x < -999) { mouse.x = mouse.tx; mouse.y = mouse.ty; }
-    mouse.x += (mouse.tx - mouse.x) * 0.35;
-    mouse.y += (mouse.ty - mouse.y) * 0.35;
+    mouse.x += (mouse.tx - mouse.x) * 0.16;
+    mouse.y += (mouse.ty - mouse.y) * 0.16;
     session.field.setMouse(mouse.x, mouse.y, mouse.s);
     session.field.update(t);
     session.post.renderScene(frame++);
